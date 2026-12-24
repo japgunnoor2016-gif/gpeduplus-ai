@@ -34,15 +34,15 @@
       </section>
     </main>
   </div>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     document.getElementById('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(new Date());
     let deferredPrompt;const install=document.getElementById('installBtn');
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;install.textContent='Install App'});
     install.addEventListener('click',async()=>{if(!deferredPrompt){toast('Use your browser menu to add EduPulse AI to your home screen');return}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null});
-    document.getElementById('taskForm').addEventListener('submit',e=>{e.prevent(e);const t=document.getElementById('topic').value.trim();if(t)toast('Task prepared: '+t);e.target.reset()});
+    document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();const topic=document.getElementById('topic').value.trim();const details=document.getElementById('details').value.trim();if(topic)toast(`Task prepared: ${topic}${details?` — ${details}`:''}`);e.target.reset()});
     function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}
-    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Service worker registration failed:',error));
   </script>
 </body>
 </html>
